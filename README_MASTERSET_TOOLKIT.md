@@ -93,3 +93,7 @@ Once the labels are ready from the LLM, we run `/preprocessing/dataframe_builder
 ## Step 7: Core Set and Train/Eval Split
 
 Finally, we run `/preprocessing/dataframe_builder/4-build-core-set-and-train-eval.py` to get the core paper set (main 3 or 4 conferences) and the train and eval sets.
+
+## License
+
+The source code in this repository is licensed under the [MIT License](./LICENSE).
