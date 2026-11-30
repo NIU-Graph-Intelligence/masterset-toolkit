@@ -22,13 +22,41 @@ from .grobid_utils import (
 
 
 # ----------------------------------------------------------------
-# Helper: filter out non-reference entries (year=None)
+# Helpers: filter out non-reference entries, then renumber targets
 # ----------------------------------------------------------------
+def _renumber_targets(filtered: list) -> list:
+    """Renumber `target` sequentially (b0, b1, ...) so there are no gaps."""
+    for i, r in enumerate(filtered):
+        r['target'] = f'b{i}'
+    return filtered
+
+
+def _has_title(r: dict) -> bool:
+    title = r.get('title') or ''
+    return len(title.strip()) > 3
+
+
+def _filter_grobid_entries(results: list) -> list:
+    """GROBID filter: drop only entries with neither a year nor a title.
+
+    Unlike Nougat, GROBID's listBibl entries are real references, so a
+    missing year is not a sign of noise. Year-less entries with a title are
+    kept because they can still be matched by title (find_match skips the
+    year window when year is None). Entries with no year and no title can't
+    be matched, so they are dropped. `target` is renumbered as in
+    `_filter_null_years`; `tei_id` keeps the original GROBID id.
+    """
+    filtered = [r for r in results if r.get('year') is not None or _has_title(r)]
+    return _renumber_targets(filtered)
+
+
 def _filter_null_years(results: list) -> list:
-    """Remove entries where year could not be determined, then renumber targets.
+    """Nougat filter: remove entries where year could not be determined,
+    then renumber targets.
 
     These are typically figures, captions, or other non-reference content
-    that Nougat misplaced into the reference section.
+    that Nougat misplaced into the reference section. GROBID output uses
+    `_filter_grobid_entries` instead.
 
     After removing invalid entries, the remaining ones are renumbered
     sequentially: b0, b1, b2, ... so there are no gaps.
@@ -40,9 +68,7 @@ def _filter_null_years(results: list) -> list:
     file. Nougat output has no such markers and no `tei_id`.
     """
     filtered = [r for r in results if r.get('year') is not None]
-    for i, r in enumerate(filtered):
-        r['target'] = f'b{i}'
-    return filtered
+    return _renumber_targets(filtered)
 
 
 # ----------------------------------------------------------------
@@ -80,10 +106,10 @@ def extract_citation_contexts_grobid(file_path: str, exclude_appendix: bool = Fa
 
     Returns list of dicts with 'target', 'title', 'year', 'cite', 'contexts' keys.
 
-    NOTE: References where the year could not be determined (year=None)
-    are filtered out.
+    NOTE: Only references with neither a year nor a title are filtered out.
+    Year-less references with a title are kept with year=None.
     """
-    return _filter_null_years(
+    return _filter_grobid_entries(
         _extract_grobid_raw(file_path, exclude_appendix)
     )
 

@@ -43,6 +43,35 @@ XML_ID = '{http://www.w3.org/XML/1998/namespace}id'
 # STEP 1: PARSE BIBLIOGRAPHY
 # ============================================================
 
+_YEAR_RE = re.compile(r'((?:19|20)\d{2})')
+
+
+def _year_from_date(date_el):
+    """Extract a 4-digit year from a <date>'s 'when' attribute or its text."""
+    # 'when' looks like "2021", "2021-05", "2021-05-01"
+    ym = _YEAR_RE.search(date_el.get('when', '') or '')
+    if not ym:
+        ym = _YEAR_RE.search(''.join(date_el.itertext()))
+    return int(ym.group(1)) if ym else None
+
+
+def _parse_bibl_year(bibl_el):
+    """Return the publication year of a <biblStruct>, or None.
+
+    Looks at every <date> in the entry, not only the first: published dates
+    first, then any other date. GROBID sometimes puts the year in a later
+    <date> or in one without a usable 'when'.
+    """
+    dates = bibl_el.findall('.//tei:date', namespaces=NS)
+    published = [d for d in dates if d.get('type') == 'published']
+    others = [d for d in dates if d.get('type') != 'published']
+    for d in published + others:
+        year = _year_from_date(d)
+        if year is not None:
+            return year
+    return None
+
+
 def parse_bibl_structs(root):
     """
     Parse all <biblStruct> entries from the bibliography.
@@ -64,18 +93,7 @@ def parse_bibl_structs(root):
         title = title_el.text.strip() if (title_el is not None and title_el.text) else ""
 
         # Year
-        year = None
-        date_el = b.find('.//tei:date', namespaces=NS)
-        if date_el is not None:
-            when = date_el.get('when', '')
-            # Extract 4-digit year from 'when' attribute (e.g. "2021", "2021-05", "2021-05-01")
-            ym = re.search(r'((?:19|20)\d{2})', when)
-            if ym:
-                year = int(ym.group(1))
-            elif date_el.text:
-                ym = re.search(r'((?:19|20)\d{2})', date_el.text)
-                if ym:
-                    year = int(ym.group(1))
+        year = _parse_bibl_year(b)
 
         # Authors (surnames)
         authors = b.xpath('.//tei:author/tei:persName/tei:surname/text()', namespaces=NS)

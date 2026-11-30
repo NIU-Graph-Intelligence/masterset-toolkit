@@ -181,7 +181,7 @@ Each context is a **3-sentence window**: previous sentence + citation sentence +
 
 ### `target` vs. `tei_id` (GROBID output)
 
-Entries whose year cannot be determined are dropped, and the remaining entries' `target` values are renumbered `b0, b1, ...` with no gaps. For GROBID output, the `cite` field and the context strings contain `(citation #bN)` markers that use GROBID's **original** `xml:id`, not the renumbered `target`. That original id is stored in each entry's `tei_id` field:
+Some entries are dropped (see [Which references are kept](#which-references-are-kept)), and the remaining entries' `target` values are renumbered `b0, b1, ...` with no gaps. For GROBID output, the `cite` field and the context strings contain `(citation #bN)` markers that use GROBID's **original** `xml:id`, not the renumbered `target`. That original id is stored in each entry's `tei_id` field:
 
 ```json
 {
@@ -195,6 +195,11 @@ Entries whose year cannot be determined are dropped, and the remaining entries' 
 ```
 
 To resolve a marker `(citation #bN)` in a context, look up the entry whose `tei_id` is `bN` (it may refer to a dropped entry, in which case there is none). `target` stays the per-paper key used by `generate_prompts` file names and the parquet `references` column. Nougat output has no `#bN` markers and no `tei_id` field.
+
+### Which references are kept
+
+- **Nougat:** entries whose year cannot be determined are dropped. These are usually figures, captions, or other text that Nougat put in the reference section by mistake.
+- **GROBID:** `listBibl` entries are real references, so the year filter is not applied. An entry is kept if it has a title (more than 3 characters) or at least one author surname, **and** it has a year or a title. Only entries with neither a year nor a title are dropped, since they can't be matched to a paper. Kept entries without a year have `"year": null` and are matched by title alone. The year is read from every `<date>` in the entry (`type="published"` first), not only the first one.
 
 ## Progress JSON Format
 
