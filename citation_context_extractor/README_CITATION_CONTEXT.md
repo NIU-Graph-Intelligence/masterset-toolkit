@@ -202,6 +202,10 @@ To resolve a marker `(citation #bN)` in a context, look up the entry whose `tei_
 - **GROBID:** `listBibl` entries are real references, so the year filter is not applied. An entry is kept if it has a title (more than 3 characters) or at least one author surname, **and** it has a year or a title. Only entries with neither a year nor a title are dropped, since they can't be matched to a paper. Kept entries without a year have `"year": null` and are matched by title alone. The year is read from every `<date>` in the entry (`type="published"` first), not only the first one.
 - **GROBID stubs (mostly IJCAI):** GROBID sometimes splits a reference into an untitled stub (no `<analytic>`, empty title, a year, author surnames) followed by the full entry, and links in-text citations to the stub. A stub is merged into the next entry when that entry has a title, the same year, and all of the stub's surnames. Citations to the stub are redirected to the full entry, so its contexts and markers use the full entry's id (its `tei_id`), and the stub does not appear in the output.
 
+### Unlinked numeric citations (GROBID)
+
+In numeric-style papers (CVPR, ICCV, ECCV, NeurIPS), GROBID leaves some in-text markers without a link, e.g. `<ref type="bibr">[41]</ref>`. For each paper the extractor checks whether the numbering is positional: among linked markers whose text is a single number `k`, does the link point to the k-th `<biblStruct>`? If at least 5 such markers exist and at least 90% agree, each unlinked single-number marker `[k]` is linked to the k-th entry and gets a `(citation #<tei_id>)` marker like any other citation. Markers with several numbers (`[3, 4]`) or ranges (`[3-5]`) are left as plain text.
+
 ## Progress JSON Format
 
 ```json

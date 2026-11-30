@@ -139,6 +139,64 @@ def find_stub_aliases(bibl_list):
     return aliases
 
 
+# A marker whose text is a single number: "41", "[41]", "(41)"
+_SINGLE_NUM_RE = re.compile(r'[\[(]?\s*(\d+)\s*[\])]?')
+
+POSITIONAL_MIN_MARKERS = 5
+POSITIONAL_MIN_AGREEMENT = 0.9
+
+
+def _single_number(ref):
+    """Return k if the ref's text is a single number like "[41]", else None.
+
+    Markers with several numbers ("[3, 4]") or ranges ("[3-5]") give None.
+    """
+    m = _SINGLE_NUM_RE.fullmatch(''.join(ref.itertext()).strip())
+    return int(m.group(1)) if m else None
+
+
+def resolve_unlinked_numeric_refs(root, bibl_list):
+    """Link numeric in-text markers that GROBID left without a target.
+
+    In numeric-style papers GROBID leaves some markers unlinked:
+    <ref type="bibr">[41]</ref>. If the paper's numbering is positional,
+    i.e. linked single-number markers "[k]" point to the k-th biblStruct
+    (at least POSITIONAL_MIN_MARKERS such markers, at least
+    POSITIONAL_MIN_AGREEMENT of them agreeing), each unlinked
+    single-number marker "[k]" is linked to the k-th entry.
+
+    Only changes the in-memory tree. Returns the number of markers linked.
+    """
+    refs = root.xpath('//tei:body//tei:ref[@type="bibr"]', namespaces=NS)
+    ids_in_order = [b['id'] for b in bibl_list]
+
+    # 1. Is the numbering positional?
+    checked = agree = 0
+    for ref in refs:
+        target = ref.get('target') or ''
+        if not target.startswith('#'):
+            continue
+        k = _single_number(ref)
+        if k is None:
+            continue
+        checked += 1
+        if 1 <= k <= len(ids_in_order) and ids_in_order[k - 1] == target[1:]:
+            agree += 1
+    if checked < POSITIONAL_MIN_MARKERS or agree / checked < POSITIONAL_MIN_AGREEMENT:
+        return 0
+
+    # 2. Link unlinked single-number markers to the k-th entry
+    linked = 0
+    for ref in refs:
+        if (ref.get('target') or '').startswith('#'):
+            continue
+        k = _single_number(ref)
+        if k is not None and 1 <= k <= len(ids_in_order):
+            ref.set('target', '#' + ids_in_order[k - 1])
+            linked += 1
+    return linked
+
+
 def redirect_stub_refs(root, aliases):
     """Point in-text <ref type="bibr" target="#stub"> at the full entry.
 
@@ -564,6 +622,12 @@ def extract_citation_contexts_from_grobid(file_path, exclude_appendix=False):
 
     # --- 1. Parse bibliography ---
     bibl_list = parse_bibl_structs(root)
+
+    # --- 1a. Link numeric markers GROBID left unlinked ("[41]") ---
+    # Uses the full bibliography order, so it must run before stubs are
+    # removed below. Newly linked refs then go through the same stub
+    # redirect and validity checks as GROBID's own links.
+    resolve_unlinked_numeric_refs(root, bibl_list)
 
     # --- 1b. Merge untitled stubs into the full entry that follows them ---
     # Citations to a stub are redirected to the full entry, and the stub is
