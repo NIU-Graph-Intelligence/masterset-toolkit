@@ -98,14 +98,58 @@ def parse_bibl_structs(root):
         # Authors (surnames)
         authors = b.xpath('.//tei:author/tei:persName/tei:surname/text()', namespaces=NS)
 
+        has_analytic = b.find('tei:analytic', namespaces=NS) is not None
+
         results.append({
             'id': bib_id,
             'title': title,
             'year': year,
             'authors': authors,
+            'has_analytic': has_analytic,
         })
 
     return results
+
+
+def _is_stub_of(stub, full):
+    """True if `stub` is an untitled stub that GROBID split off `full`.
+
+    Seen mostly in IJCAI (author-year) papers: GROBID emits a reference as
+    an untitled stub (no <analytic>, empty title, a year, author surnames)
+    followed by the full entry. In-text citations link to the stub.
+
+    `full` must have a title, the same year, and all of the stub's surnames.
+    """
+    if stub['has_analytic'] or stub['title'].strip():
+        return False
+    if stub['year'] is None or not stub['authors']:
+        return False
+    if not full['title'].strip() or full['year'] != stub['year']:
+        return False
+    full_surnames = {s.strip().lower() for s in full['authors']}
+    return all(s.strip().lower() in full_surnames for s in stub['authors'])
+
+
+def find_stub_aliases(bibl_list):
+    """Map each stub's id to the id of the full entry right after it."""
+    aliases = {}
+    for stub, full in zip(bibl_list, bibl_list[1:]):
+        if _is_stub_of(stub, full):
+            aliases[stub['id']] = full['id']
+    return aliases
+
+
+def redirect_stub_refs(root, aliases):
+    """Point in-text <ref type="bibr" target="#stub"> at the full entry.
+
+    Only changes the in-memory tree; the TEI file is not modified.
+    """
+    if not aliases:
+        return
+    for ref in root.xpath('//tei:ref[@type="bibr"]', namespaces=NS):
+        target = ref.get('target') or ''
+        if target.startswith('#') and target[1:] in aliases:
+            ref.set('target', '#' + aliases[target[1:]])
 
 
 def get_valid_bibl_ids(bibl_list):
@@ -520,6 +564,14 @@ def extract_citation_contexts_from_grobid(file_path, exclude_appendix=False):
 
     # --- 1. Parse bibliography ---
     bibl_list = parse_bibl_structs(root)
+
+    # --- 1b. Merge untitled stubs into the full entry that follows them ---
+    # Citations to a stub are redirected to the full entry, and the stub is
+    # removed, so contexts end up on the entry that has a title.
+    stub_aliases = find_stub_aliases(bibl_list)
+    redirect_stub_refs(root, stub_aliases)
+    bibl_list = [b for b in bibl_list if b['id'] not in stub_aliases]
+
     valid_ids = get_valid_bibl_ids(bibl_list)
     bibl_map = {b['id']: b for b in bibl_list}
 
