@@ -179,6 +179,23 @@ Each output `.json` file contains a list of references with their extracted cita
 
 Each context is a **3-sentence window**: previous sentence + citation sentence + next sentence (adjusted at section boundaries).
 
+### `target` vs. `tei_id` (GROBID output)
+
+Entries whose year cannot be determined are dropped, and the remaining entries' `target` values are renumbered `b0, b1, ...` with no gaps. For GROBID output, the `cite` field and the context strings contain `(citation #bN)` markers that use GROBID's **original** `xml:id`, not the renumbered `target`. That original id is stored in each entry's `tei_id` field:
+
+```json
+{
+  "target": "b9",
+  "tei_id": "b10",
+  "title": "BERT: Pre-training of Deep Bidirectional Transformers ...",
+  "year": 2019,
+  "cite": "(citation #b10)",
+  "contexts": [{"section": "...", "context": "... (citation #b10) ... (citation #b4) ..."}]
+}
+```
+
+To resolve a marker `(citation #bN)` in a context, look up the entry whose `tei_id` is `bN` (it may refer to a dropped entry, in which case there is none). `target` stays the per-paper key used by `generate_prompts` file names and the parquet `references` column. Nougat output has no `#bN` markers and no `tei_id` field.
+
 ## Progress JSON Format
 
 ```json

@@ -485,9 +485,10 @@ def extract_citation_contexts_from_grobid(file_path, exclude_appendix=False):
         [
             {
                 "target": "b0",
+                "tei_id": "b0",   # original GROBID xml:id, used by the markers
                 "title": "...",
                 "year": 2022,
-                "cite": "(Author et al., 2022)",
+                "cite": "(citation #b0)",
                 "contexts": [
                     {"section": "Introduction", "context": "..."},
                     ...
@@ -548,6 +549,10 @@ def extract_citation_contexts_from_grobid(file_path, exclude_appendix=False):
 
         results.append({
             'target': bib_id,
+            # GROBID's original xml:id. `target` is renumbered later by
+            # extractor._filter_null_years, but the markers in `cite` and in
+            # the context strings always use this id.
+            'tei_id': bib_id,
             'title': b['title'],
             'year': b['year'],
             'cite': f"(citation #{bib_id})",

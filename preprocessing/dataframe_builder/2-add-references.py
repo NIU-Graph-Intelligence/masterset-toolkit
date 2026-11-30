@@ -214,6 +214,8 @@ def main():
             if match_type != "no_match":
                 matched_reference = {
                     "target": ref_paper_target,
+                    # GROBID xml:id used by the (citation #...) markers; None for Nougat JSONs
+                    "tei_id": ref_paper.get("tei_id"),
                     "matched_paper_id": matched_paper_id,
                     "title": matched_title,
                     "title_from_ref": ref_paper_title,

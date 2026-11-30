@@ -32,6 +32,12 @@ def _filter_null_years(results: list) -> list:
 
     After removing invalid entries, the remaining ones are renumbered
     sequentially: b0, b1, b2, ... so there are no gaps.
+
+    Only `target` is renumbered. For GROBID output, the "(citation #<id>)"
+    markers in `cite` and in the context strings keep GROBID's original
+    xml:id, which is preserved in each entry's `tei_id` field. Use `tei_id`
+    (not `target`) to resolve those markers or to find the entry in the TEI
+    file. Nougat output has no such markers and no `tei_id`.
     """
     filtered = [r for r in results if r.get('year') is not None]
     for i, r in enumerate(filtered):
