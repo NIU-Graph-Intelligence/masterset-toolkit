@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 #set your own root path in .env file and make sure to use a fallback path as well
-ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/")) 
+ROOT_DIR = Path(os.getenv("ROOT_DIR", ".")) 
 PROMPT_SCORES_ROOT = ROOT_DIR / "data/prompt_scores"
 DATAFRAME_INPUT_DIR = ROOT_DIR / "data/train_eval_set/v1.0"
 DATAFRAME_OUTPUT_DIR = ROOT_DIR / "data/train_eval_set/v1.0"

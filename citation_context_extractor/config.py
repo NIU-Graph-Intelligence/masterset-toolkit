@@ -7,7 +7,7 @@ class Config:
     """Configuration class for Citation Context Extractor"""
 
     #set your own root path in .env file and make sure to use a fallback path as well
-    ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/"))
+    ROOT_DIR = Path(os.getenv("ROOT_DIR", "."))
 
     # =========================================================
     # Nougat source directories

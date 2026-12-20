@@ -11,7 +11,7 @@ from rapidfuzz import process, fuzz
 from dotenv import load_dotenv
 
 #set your own root path in .env file and make sure to use a fallback path as well
-ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/data"))
+ROOT_DIR = Path(os.getenv("ROOT_DIR", "data"))
 DATAFRAME_INPUT_DIR = ROOT_DIR / "train_eval_set/v1.0"
 DATAFRAME_OUTPUT_DIR = ROOT_DIR / "train_eval_set/v1.0"
 CITATION_CONTEXTS_ROOT = ROOT_DIR / "citation_contexts"

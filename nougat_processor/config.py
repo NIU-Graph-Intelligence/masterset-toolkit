@@ -9,7 +9,7 @@ class Config:
 
     # Base directories
     #set your own root path in .env file and make sure to use a fallback path as well
-    ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/"))
+    ROOT_DIR = Path(os.getenv("ROOT_DIR", "."))
     METADATA_BASE_DIR = ROOT_DIR / "data/metadata/"
     PDF_BASE_DIR = ROOT_DIR / "data/papers/"
     NOUGAT_OUTPUT_BASE = ROOT_DIR / "data/nougat_output"

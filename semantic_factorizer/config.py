@@ -15,7 +15,7 @@ class Config:
     """Configuration class for Semantic-Factorizer"""
 
     # Same root convention as the other toolkit packages: set ROOT_DIR in .env
-    ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/"))
+    ROOT_DIR = Path(os.getenv("ROOT_DIR", "."))
 
     # =========================================================
     # Input: paper metadata, same layout as dataframe_builder:

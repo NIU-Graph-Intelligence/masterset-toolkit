@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 
 
 #set your own root path in .env file and make sure to use a fallback path as well
-ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/")) 
+ROOT_DIR = Path(os.getenv("ROOT_DIR", ".")) 
 TARGET_CONFERENCES = {'neurips', 'icml', 'iclr'}
 TRAIN_YEARS = (2018, 2024)
 EVAL_YEAR = (2025) # remove

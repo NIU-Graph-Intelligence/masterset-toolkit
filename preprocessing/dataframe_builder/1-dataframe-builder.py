@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 #set your own root path in .env file and make sure to use a fallback path as well
-ROOT_DIR = Path(os.getenv("ROOT_DIR", "/home/ratul/mustcite/data"))
+ROOT_DIR = Path(os.getenv("ROOT_DIR", "data"))
 METADATA_ROOT = ROOT_DIR / "metadata"
 DATAFRAME_OUTPUT_DIR = ROOT_DIR / "train_eval_set/v1.0"
 

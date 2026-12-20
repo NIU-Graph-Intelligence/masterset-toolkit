@@ -168,8 +168,8 @@ Edit `generate_prompts/config.py` to change:
 - Supported conferences list
 
 Default paths:
-- JSON input: `/home/ratul/masterset-recommendation/data/citation_contexts/<conference>/<year>/`
-- Prompt output: `/home/ratul/masterset-recommendation/data/generated_prompts_filtered/<conference>/<year>/`
+- JSON input: `$ROOT_DIR/data/citation_contexts/<conference>/<year>/`
+- Prompt output: `$ROOT_DIR/data/generated_prompts_filtered/<conference>/<year>/`
 
 ## Examples
 
