@@ -1,39 +1,22 @@
-torch>=2.0.0
-transformers>=4.30.0
-pillow>=9.0.0
-pymupdf>=1.23.0
-tqdm>=4.65.0
-nltk>=3.8.0
-python-Levenshtein>=0.21.0
+# Core: config loading, dataframe builder, progress bars
+python-dotenv
 pandas
 pyarrow
-requests
-accelerate
-marker-pdf
-weasyprint
-vllm
+tqdm
+rapidfuzz            # 2-add-references fuzzy title matching
 
-# Google Genai and other dependencies (compatible versions)
-torch>=2.0.0
-transformers>=4.30.0
-pillow>=9.0.0
-pymupdf>=1.23.0
-tqdm>=4.65.0
-nltk>=3.8.0
-python-Levenshtein>=0.21.0
-pandas
-pyarrow
-requests
-accelerate
-google-genai
-
-# Grobid dependencies (separate from google-genai)
+# GROBID full-text extraction
 grobid-client-python==0.1.4
-tqdm>=4.65.0
-pandas
-pyarrow
-requests
 
-# PyMuPDF dependencies
+# Nougat full-text extraction
+torch>=2.0.0
+transformers>=4.30.0
+pillow>=9.0.0
 pymupdf>=1.23.0
-tqdm>=4.65.0
+
+# Citation context extraction (TEI parsing)
+lxml
+
+# Semantic factorizer: install the backend you use
+# openai             # OpenAI-compatible API backend
+# vllm               # local vLLM backend
