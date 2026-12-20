@@ -181,6 +181,11 @@ COMPANION_MARKERS = {
 YEAR_RE = re.compile(r"(19|20)\d\d[a-z]?")
 VENUE_YEAR_RE = re.compile(r"([a-z]+)(\d{2}|\d{4})")  # "ACL-2007", "COLING'86"
 NAME_ENDS = ":?!"
+# A cited title this specific may come with a couple of other words anywhere:
+# arXiv and venue versions of one paper often differ by a word or two ("RRHF:
+# Rank responses to align language models with human feedback without tears")
+LONG_TITLE_WORDS = 5
+LONG_TITLE_EXTRA_WORDS = 2
 
 
 def _fold(word):
@@ -283,7 +288,9 @@ def contained_title_ok(ref_title, norm_candidate, title_words=None):
     embedding ..."; title_words is the inverted index), venue, date or
     version words ("Segment anything. ICCV", "(extended version)"),
     a supplement or code reference, or stop words ("On the convergence of
-    ..."). Singular and plural compare equal.
+    ...") -- unless the cited title has >= LONG_TITLE_WORDS content words and
+    the reference adds at most LONG_TITLE_EXTRA_WORDS. Singular and plural
+    compare equal.
 
     This reads the raw title's punctuation, so titles with the same
     normalized form can differ here when their punctuation differs.
@@ -297,6 +304,9 @@ def contained_title_ok(ref_title, norm_candidate, title_words=None):
     starts = [i for i in range(len(ref_f) - n + 1) if ref_f[i:i + n] == cand_f]
     if not starts:
         return None
+    if content_word_count(norm_candidate) >= LONG_TITLE_WORDS and \
+            content_word_count(" ".join(tokens)) - content_word_count(norm_candidate) <= LONG_TITLE_EXTRA_WORDS:
+        return True
     return any(
         _extra_prefix_ok(tokens[:i], gaps[:i + 1], title_words)
         and (i + n == len(tokens) or _extra_suffix_ok(tokens[i + n:], gaps[i + n]))

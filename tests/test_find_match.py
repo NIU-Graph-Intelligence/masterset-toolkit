@@ -26,6 +26,7 @@ PAPERS = [
     ("huatuo", "Towards Injecting Medical Visual Knowledge into Multimodal LLMs at Scale", 2024),
     ("conv", "Convergence of Stochastic Iterative Dynamic Programming Algorithms", 1994),
     ("emb", "Euclidean Embedding of Co-Occurrence Data", 2004),
+    ("rrhf", "RRHF: Rank Responses to Align Language Models with Human Feedback", 2023),
     # puts these words in the index's vocabulary, far from every reference's year
     ("vocab", "Fast Conditional Multistep Survey", 1980),
 ]
@@ -62,6 +63,7 @@ class ContainedTitleTest(unittest.TestCase):
             ("HuatuoGPT-Vision, towards injecting medical visual knowledge into multimodal LLMs at scale", 2024, "huatuo"),
             ("On the convergence of stochastic iterative dynamic programming algorithms", 1994, "conv"),
             ("Naftali Tishby Euclidean embedding of co-occurrence data", 2004, "emb"),
+            ("Rrhf: Rank responses to align language models with human feedback without tears", 2023, "rrhf"),
             ("Supplementary material for \"Composing value functions in reinforcement learning", 2019, "blend"),
         ]:
             with self.subTest(title=title):
@@ -80,6 +82,15 @@ class ContainedTitleTest(unittest.TestCase):
         ]:
             with self.subTest(title=title):
                 self.assertEqual(self.match(title, year), "")
+
+    def test_long_title_allows_two_other_words(self):
+        cand = s2.normalize("RRHF: Rank Responses to Align Language Models with Human Feedback")
+        ref = "Rrhf: Rank responses to align language models with human feedback"
+        self.assertTrue(s2.contained_title_ok(ref + " without tears", cand))
+        self.assertFalse(s2.contained_title_ok(ref + " for medical imaging tasks", cand))
+        # a short cited title gets no such allowance
+        self.assertFalse(s2.contained_title_ok("Graph neural ordinary differential equations",
+                                               "neural ordinary differential equations"))
 
     def test_tokens_keep_the_punctuation_around_them(self):
         tokens, gaps = s2.title_tokens("Kto: Model alignment (v2) - a. b")
